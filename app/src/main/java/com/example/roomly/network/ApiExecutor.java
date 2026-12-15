@@ -1,0 +1,4 @@
+package com.example.roomly.network;
+import android.os.Handler;import android.os.Looper;import java.util.concurrent.ExecutorService;import java.util.concurrent.Executors;import java.util.function.Consumer;
+/** All network calls run away from the UI thread; callbacks are returned on the main thread. */
+public final class ApiExecutor {private final ExecutorService worker=Executors.newFixedThreadPool(2);private final Handler main=new Handler(Looper.getMainLooper());public <T> void execute(java.util.concurrent.Callable<T> task,Consumer<T> callback){worker.execute(()->{T result;try{result=task.call();}catch(Exception e){result=null;}T finalResult=result;main.post(()->callback.accept(finalResult));} );}public void shutdown(){worker.shutdown();}}
