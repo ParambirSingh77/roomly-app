@@ -1,0 +1,2 @@
+package com.example.roomly.network;
+public final class ApiResult<T>{public final boolean success;public final int httpCode;public final T data;public final String message;private ApiResult(boolean s,int c,T d,String m){success=s;httpCode=c;data=d;message=m;}public static <T> ApiResult<T> ok(int c,T d){return new ApiResult<>(true,c,d,"");}public static <T> ApiResult<T> error(int c,String m){return new ApiResult<>(false,c,null,m);}}
