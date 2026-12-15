@@ -1,107 +1,15 @@
 package com.example.roomly;
-
-import android.app.Activity;
-import android.content.Intent;
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
-import android.widget.AutoCompleteTextView;
-import android.widget.TextView;
-
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
-import java.util.ArrayList;
-
-// Rooms tab: the employee picks a date and time and sees only the free rooms.
+import android.app.Activity;import android.content.Intent;import android.os.Bundle;import android.view.*;import android.widget.*;import androidx.activity.result.ActivityResultLauncher;import androidx.activity.result.contract.ActivityResultContracts;import androidx.annotation.*;import androidx.fragment.app.Fragment;import androidx.recyclerview.widget.*;import java.util.*;
 public class RoomsFragment extends Fragment {
-
-    private String selectedDate = BookingStore.DATES[0];
-    private String selectedTime = BookingStore.TIMES[1];
-
-    private RoomAdapter adapter;
-    private TextView txtEmpty;
-
-    // Opens the request screen and waits for the result
-    private final ActivityResultLauncher<Intent> requestLauncher = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == Activity.RESULT_OK) {
-                    // Tell MainActivity to open My bookings
-                    getParentFragmentManager().setFragmentResult("requestSent", new Bundle());
-                }
-            });
-
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_rooms, container, false);
-
-        // Keep the chosen date and time after the screen rotates
-        if (savedInstanceState != null) {
-            selectedDate = savedInstanceState.getString("date", selectedDate);
-            selectedTime = savedInstanceState.getString("time", selectedTime);
-        }
-
-        AutoCompleteTextView dropDate = view.findViewById(R.id.dropDate);
-        AutoCompleteTextView dropTime = view.findViewById(R.id.dropTime);
-        RecyclerView listRooms = view.findViewById(R.id.listRooms);
-        txtEmpty = view.findViewById(R.id.txtEmpty);
-
-        dropDate.setAdapter(new ArrayAdapter<>(requireContext(),
-                android.R.layout.simple_list_item_1, BookingStore.DATES));
-        dropTime.setAdapter(new ArrayAdapter<>(requireContext(),
-                android.R.layout.simple_list_item_1, BookingStore.TIMES));
-        dropDate.setText(selectedDate, false);
-        dropTime.setText(selectedTime, false);
-
-        dropDate.setOnItemClickListener((parent, v, position, id) -> {
-            selectedDate = BookingStore.DATES[position];
-            refreshList();
-        });
-        dropTime.setOnItemClickListener((parent, v, position, id) -> {
-            selectedTime = BookingStore.TIMES[position];
-            refreshList();
-        });
-
-        adapter = new RoomAdapter(room -> openRequest(room));
-        int columns = getResources().getInteger(R.integer.list_columns);
-        listRooms.setLayoutManager(new GridLayoutManager(requireContext(), columns));
-        listRooms.setAdapter(adapter);
-
-        refreshList();
-        return view;
-    }
-
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putString("date", selectedDate);
-        outState.putString("time", selectedTime);
-    }
-
-    private void refreshList() {
-        ArrayList<String> free = BookingStore.getFreeRooms(selectedDate, selectedTime);
-        adapter.setRooms(free);
-        if (free.isEmpty()) {
-            txtEmpty.setVisibility(View.VISIBLE);
-        } else {
-            txtEmpty.setVisibility(View.GONE);
-        }
-    }
-
-    private void openRequest(String room) {
-        Intent intent = new Intent(requireContext(), RequestActivity.class);
-        intent.putExtra(RequestActivity.EXTRA_ROOM, room);
-        intent.putExtra(RequestActivity.EXTRA_DATE, selectedDate);
-        intent.putExtra(RequestActivity.EXTRA_TIME, selectedTime);
-        requestLauncher.launch(intent);
-    }
+ private String selectedDate="2026-12-20",selectedTime="10:00";private RoomAdapter adapter;private TextView txtEmpty;private RoomlyDb db;
+ private final ActivityResultLauncher<Intent> launcher=registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),r->{if(r.getResultCode()==Activity.RESULT_OK)getParentFragmentManager().setFragmentResult("requestSent",new Bundle());});
+ @Nullable @Override public View onCreateView(@NonNull LayoutInflater i,@Nullable ViewGroup c,@Nullable Bundle b){View v=i.inflate(R.layout.fragment_rooms,c,false);db=RoomlyDb.get(requireContext());AutoCompleteTextView date=v.findViewById(R.id.dropDate),time=v.findViewById(R.id.dropTime);RecyclerView list=v.findViewById(R.id.listRooms);txtEmpty=v.findViewById(R.id.txtEmpty);
+  String[] dates={"2026-12-20","2026-12-21","2026-12-22","2026-12-23"};String[] times={"09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"};
+  date.setAdapter(new ArrayAdapter<>(requireContext(),android.R.layout.simple_list_item_1,dates));time.setAdapter(new ArrayAdapter<>(requireContext(),android.R.layout.simple_list_item_1,times));date.setText(selectedDate,false);time.setText(selectedTime,false);
+  date.setOnItemClickListener((p,x,pos,id)->{selectedDate=dates[pos];refresh();});time.setOnItemClickListener((p,x,pos,id)->{selectedTime=times[pos];refresh();});
+  adapter=new RoomAdapter(this::request);list.setLayoutManager(new GridLayoutManager(requireContext(),getResources().getInteger(R.integer.list_columns)));list.setAdapter(adapter);refresh();return v;
+ }
+ private void refresh(){List<String> free=db.available(selectedDate,selectedTime,addHour(selectedTime));adapter.setRooms(new ArrayList<>(free));txtEmpty.setVisibility(free.isEmpty()?View.VISIBLE:View.GONE);}
+ private String addHour(String t){int h=Integer.parseInt(t.substring(0,2))+1;return String.format(Locale.UK,"%02d:%s",h,t.substring(3));}
+ private void request(String room){Intent x=new Intent(requireContext(),RequestActivity.class);x.putExtra(RequestActivity.EXTRA_ROOM,room);x.putExtra(RequestActivity.EXTRA_DATE,selectedDate);x.putExtra(RequestActivity.EXTRA_TIME,selectedTime);launcher.launch(x);}
 }
