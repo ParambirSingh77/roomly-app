@@ -27,6 +27,13 @@ public class ManagerActivity extends AppCompatActivity {
     private void render(){content.removeAllViews();List<String[]> rows=db.allRows();int occupied=0;for(String[] x:rows)if("CONFIRMED".equals(x[6]))occupied++;
         heading("Workspace overview");label("7 spaces · "+occupied+" confirmed bookings · "+db.requests().size()+" requests awaiting action");
         button("Create a booking",content,this::createBooking);
+        button("Manage API users",content,()->startActivity(new android.content.Intent(this,ApiManagementActivity.class)));
+        heading("Room status");
+        for(String roomName:db.allRooms()){
+            String status="Vacant";
+            for(String[] booking:rows) if(roomName.equals(booking[1]) && "CONFIRMED".equals(booking[6])) { status="Has confirmed bookings"; break; }
+            label(roomName+"  ·  "+status);
+        }
         heading("Booking and cancellation requests");
         List<String[]> requests=db.requests();if(requests.isEmpty())label("No requests waiting for review.");
         for(String[] x:requests){LinearLayout card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setPadding(12,8,12,8);card.setBackgroundResource(android.R.drawable.dialog_holo_light_frame);content.addView(card);
