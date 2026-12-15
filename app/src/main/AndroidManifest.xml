@@ -10,5 +10,6 @@
         <activity android:name=".MainActivity" android:exported="false"/>
         <activity android:name=".RequestActivity" android:exported="false"/>
         <activity android:name=".ManagerActivity" android:exported="false"/>
+        <activity android:name=".ApiManagementActivity" android:exported="false"/>
     </application>
 </manifest>
